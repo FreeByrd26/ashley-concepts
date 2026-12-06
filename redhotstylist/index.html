@@ -233,6 +233,11 @@ footer nav{display:flex;gap:24px}footer nav a:hover{color:var(--red)}
 .concept b{color:var(--red)}
 @media(max-width:600px){.concept{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.curtain{display:none}.hero h1 .l span{transform:none}}
+
+/* safety: if a device stalls animations, snap everything to its finished state */
+.settled .hero *, .settled .hero{animation:none!important}
+.settled .curtain{display:none!important}
+.rv.done{opacity:1!important;transform:none!important;transition:none!important}
 </style>
 <!-- Boulevard online booking: any a[href="#book-now"] opens the widget -->
 <script>(function(a){var b={businessId:'d357cfdf-4a81-4dcd-aa43-ff9838e855cb'};var c=a.createElement('script');c.src='https://static.joinboulevard.com/injector.min.js';c.async=true;c.onload=function(){blvd.init(b);};(a.head||a.documentElement).appendChild(c);})(document);</script>
@@ -445,11 +450,12 @@ footer nav{display:flex;gap:24px}footer nav a:hover{color:var(--red)}
 <script>
 (function(){
   var cur=document.querySelector('.curtain');setTimeout(function(){cur.classList.add('gone')},2400);addEventListener('scroll',function(){cur.classList.add('gone')},{once:true,passive:true});
+  setTimeout(function(){document.documentElement.classList.add('settled')},2600);
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var nav=document.getElementById('nav');
   addEventListener('scroll',function(){nav.classList.toggle('solid',scrollY>60)},{passive:true});
   // reveals
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var el=e.target;el.classList.add('in');io.unobserve(el);setTimeout(function(){el.classList.add('done')},1500)}})},{threshold:.12});
   document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
   // hero spotlight
   var hero=document.querySelector('.hero');

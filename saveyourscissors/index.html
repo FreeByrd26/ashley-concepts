@@ -231,6 +231,11 @@ footer nav{display:flex;gap:22px}footer nav a:hover{color:var(--copper2)}
 .concept b{color:var(--copper2)}
 @media(max-width:600px){.concept{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+/* safety: if a device stalls animations, snap everything to its finished state */
+.settled .hero *, .settled .hero{animation:none!important}
+.settled .curtain{display:none!important}
+.rv.done{opacity:1!important;transform:none!important;transition:none!important}
 </style>
 <!-- Boulevard online booking: a[href="#book-now"] opens the widget; bookMenu() opens a specific menu -->
 <script>(function(a){var b={businessId:'d357cfdf-4a81-4dcd-aa43-ff9838e855cb'};var c=a.createElement('script');c.src='https://static.joinboulevard.com/injector.min.js';c.async=true;c.onload=function(){blvd.init(b);};(a.head||a.documentElement).appendChild(c);})(document);
@@ -441,10 +446,11 @@ function bookMenu(path){if(window.blvd&&blvd.openBookingWidget){blvd.openBooking
 
 <script>
 (function(){
+  setTimeout(function(){document.documentElement.classList.add('settled')},2600);
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var nav=document.getElementById('nav');
   addEventListener('scroll',function(){nav.classList.toggle('solid',scrollY>60)},{passive:true});
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var el=e.target;el.classList.add('in');io.unobserve(el);setTimeout(function(){el.classList.add('done')},1500)}})},{threshold:.12});
   document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
   var hero=document.querySelector('.hero');
   hero.addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect();hero.style.setProperty('--mx',(e.clientX-r.left)+'px');hero.style.setProperty('--my',(e.clientY-r.top)+'px')});
